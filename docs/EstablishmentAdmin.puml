@@ -1,0 +1,100 @@
+@startuml Consumidor
+
+title Casos de Uso - Usuario Consumidor
+
+left to right direction
+
+actor "Usuario\nConsumidor" as User
+
+package "Autenticación" {
+  usecase "Registrarse/Iniciar Sesión" as UC01
+  usecase "Configurar Preferencias" as UC02
+}
+
+package "Descubrimiento" {
+  usecase "Buscar Establecimientos" as UC10
+  usecase "Filtrar Búsqueda" as UC11
+  usecase "Ver Detalles del Local" as UC12
+  usecase "Ver Menú y Precios" as UC13
+}
+
+package "Listas Personales" {
+  usecase "Agregar a Favoritos" as UC20
+  usecase "Gestionar Lista de Pendientes" as UC21
+}
+
+package "Reservas" {
+  usecase "Realizar Reserva" as UC30
+  usecase "Ver Mis Reservas" as UC31
+  usecase "Modificar/Cancelar Reserva" as UC32
+}
+
+package "Social Básico" {
+  usecase "Crear Grupo de Amigos" as UC40
+  usecase "Planificar Salida Grupal" as UC41
+  usecase "Votar Restaurante" as UC42
+}
+
+package "Reviews" {
+  usecase "Escribir Review" as UC50
+  usecase "Ver Reviews de Otros" as UC51
+  usecase "Calificar Establecimiento" as UC52
+}
+
+package "Recomendaciones" {
+  usecase "Recibir Sugerencias Personalizadas" as UC60
+}
+
+' Conexiones principales
+User --> UC01
+User --> UC02
+
+User --> UC10
+User --> UC11
+User --> UC12
+User --> UC13
+
+User --> UC20
+User --> UC21
+
+User --> UC30
+User --> UC31
+User --> UC32
+
+User --> UC40
+User --> UC41
+User --> UC42
+
+User --> UC50
+User --> UC51
+User --> UC52
+
+User --> UC60
+
+' Relaciones include esenciales
+UC12 ..> UC13 : <<include>>
+UC30 ..> UC12 : <<include>>
+UC41 ..> UC42 : <<include>>
+UC50 ..> UC52 : <<include>>
+UC60 ..> UC02 : <<include>>
+
+' Relaciones extend
+UC12 ..> UC20 : <<extend>>
+UC12 ..> UC21 : <<extend>>
+
+note right of UC02
+  Preferencias incluyen:
+  - Tipos de cocina favoritas
+  - Rango de precios
+  - Restricciones dietéticas
+  - Radio de búsqueda
+end note
+
+note right of UC41
+  Planificación grupal:
+  - Proponer fecha/hora
+  - Sugerir restaurantes
+  - Coordinar participantes
+end note
+
+@enduml

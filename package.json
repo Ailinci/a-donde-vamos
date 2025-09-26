@@ -1,0 +1,49 @@
+{
+  "name": "a_donde_vamos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preinstall": "npx only-allow pnpm",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "dev:backend": "pnpm --filter backend dev",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "build:all": "pnpm --filter backend build && pnpm --filter frontend build",
+    "clean": "turbo run clean",
+    "typecheck": "turbo run typecheck",
+    "seed:database": "pnpm --filter backend run script:seed",
+    "script:list": "ls tools/scripts/",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.44.1",
+    "@typescript-eslint/parser": "^8.44.1",
+    "eslint": "^9.36.0",
+    "prettier": "^3.0.0",
+    "turbo": "^2.5.6",
+    "typescript": "^5.0.0",
+    "vite-node": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@10.17.0",
+  "description": "Biteware - Plataforma gastronómica integral que conecta establecimientos con consumidores",
+  "keywords": [
+    "restaurants",
+    "reservations",
+    "gastronomy",
+    "social",
+    "typescript",
+    "mongodb"
+  ],
+  "dependencies": {
+    "mongoose": "^8.18.1",
+    "tsx": "^4.20.5"
+  }
+}

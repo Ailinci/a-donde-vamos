@@ -1,0 +1,109 @@
+@startuml Social
+
+title Vista Social\nFuncionalidades Grupales y de Comunidad
+
+!define RECTANGLE class
+
+skinparam class {
+  BackgroundColor<<User>> #E3F2FD
+  BackgroundColor<<Social>> #FFF3E0
+  BackgroundColor<<Decision>> #E8F5E8
+  BackgroundColor<<Result>> #F3E5F5
+}
+
+' Entidades del dominio social
+class IUser <<User>> {
+  +_id : MongoId
+  +email : string
+  +profile : UserProfile
+  --
+  **Funciones Sociales:**
+  +favoriteEstablishments : MongoId[]
+  +pendingVisits : MongoId[]
+}
+
+class IUserConnection <<Social>> {
+  +_id : MongoId
+  +userId : MongoId
+  +friendId : MongoId
+  +status : "pending" | "accepted" | "blocked"
+  +requestedAt : Date
+  +acceptedAt? : Date
+  +requestedBy : MongoId
+}
+
+class IGroup <<Social>> {
+  +_id : MongoId
+  +name : string
+  +description? : string
+  +createdBy : MongoId
+  +members : GroupMember[]
+  +settings : GroupSettings
+  +status : GroupStatus
+  +avatar? : string
+}
+
+class IGroupPlanning <<Decision>> {
+  +_id : MongoId
+  +groupId : MongoId
+  +createdBy : MongoId
+  +title : string
+  +description? : string
+  +proposedDate? : Date
+  +proposedTime? : string
+  --
+  **Opciones y Decisión:**
+  +restaurantOptions : RestaurantOption[]
+  +selectedEstablishment? : MongoId
+  +participants : PlanningParticipant[]
+  +votingDeadline? : Date
+  +status : GroupPlanningStatus
+  +finalDecision? : Object
+}
+
+class IGroupVote <<Decision>> {
+  +_id : MongoId
+  +groupPlanningId : MongoId
+  +userId : MongoId
+  +establishmentId : MongoId
+  +voteType : VoteType
+  +comment? : string
+  +votedAt : Date
+}
+
+class IReservation <<Result>> {
+  +_id : MongoId
+  +userId : MongoId
+  +establishmentId : MongoId
+  --
+  **Conexión Social:**
+  +groupPlanningId? : MongoId
+  +reservationDetails : ReservationDetails
+  +status : ReservationStatus
+}
+
+' FLUJO SOCIAL 
+
+' 1. Formación de conexiones
+IUser ||--o{ IUserConnection : "solicita/acepta\namistad 0..*"
+IUser ||--o{ IUserConnection : "recibe solicitudes\n0..*"
+
+' 2. Creación y participación en grupos
+IUser ||--o{ IGroup : "crea\n0..*"
+IGroup }o--o{ IUser : "incluye miembros\n2..*"
+
+' 3. Planificación grupal
+IGroup ||--o{ IGroupPlanning : "organiza salidas\n0..*"
+IUser ||--o{ IGroupPlanning : "inicia planificación\n0..*"
+
+' 4. Proceso de votación
+IGroupPlanning ||--o{ IGroupVote : "recibe votos\n0..*"
+IUser ||--o{ IGroupVote : "vota opciones\n0..*"
+
+' 5. Resultado final
+IGroupPlanning ||--o| IReservation : "resulta en reserva\n0..1"
+
+IUserConnection ||--|| IUser : "usuario solicitante"
+IUserConnection ||--|| IUser : "usuario receptor"
+
+@enduml

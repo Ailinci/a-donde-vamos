@@ -1,0 +1,259 @@
+@startuml Consumer
+!define RECTANGLE class
+
+title Casos de Uso - Usuario Consumidor\nPlataforma Biteware
+
+left to right direction
+
+actor "Usuario\nConsumidor" as User
+
+package "Autenticación y Perfil" {
+  usecase "Registrarse" as UC01
+  usecase "Iniciar Sesión" as UC02
+  usecase "Recuperar Contraseña" as UC03
+  usecase "Gestionar Perfil Personal" as UC04
+  usecase "Configurar Preferencias Culinarias" as UC05
+  usecase "Actualizar Preferencias de Ubicación" as UC06
+  usecase "Configurar Restricciones Dietéticas" as UC07
+  usecase "Gestionar Configuración de Notificaciones" as UC08
+}
+
+package "Descubrimiento de Establecimientos" {
+  usecase "Buscar Establecimientos" as UC10
+  usecase "Filtrar por Categoría" as UC11
+  usecase "Filtrar por Tipo de Cocina" as UC12
+  usecase "Filtrar por Rango de Precios" as UC13
+  usecase "Filtrar por Características" as UC14
+  usecase "Ver Establecimientos en Mapa" as UC15
+  usecase "Ver Detalles del Establecimiento" as UC16
+  usecase "Ver Menú Digital" as UC17
+  usecase "Ver Promociones Activas" as UC18
+  usecase "Obtener Direcciones" as UC19
+  usecase "Ver Horarios y Disponibilidad" as UC20
+}
+
+package "Sistema de Recomendaciones" {
+  usecase "Recibir Recomendaciones Personalizadas" as UC25
+  usecase "Ver Establecimientos Populares" as UC26
+  usecase "Ver Tendencias Locales" as UC27
+  usecase "Descubrir Nuevos Lugares" as UC28
+}
+
+package "Gestión de Listas Personales" {
+  usecase "Agregar a Favoritos" as UC30
+  usecase "Quitar de Favoritos" as UC31
+  usecase "Ver Lista de Favoritos" as UC32
+  usecase "Agregar a Lista de Pendientes" as UC33
+  usecase "Quitar de Pendientes" as UC34
+  usecase "Ver Lista de Pendientes" as UC35
+  usecase "Compartir Lista" as UC36
+}
+
+package "Sistema de Reservas" {
+  usecase "Realizar Reserva Individual" as UC40
+  usecase "Seleccionar Fecha y Hora" as UC41
+  usecase "Especificar Número de Personas" as UC42
+  usecase "Agregar Solicitudes Especiales" as UC43
+  usecase "Confirmar Reserva" as UC44
+  usecase "Ver Mis Reservas" as UC45
+  usecase "Modificar Reserva" as UC46
+  usecase "Cancelar Reserva" as UC47
+  usecase "Recibir Recordatorios" as UC48
+}
+
+package "Sistema Social y Grupos" {
+  usecase "Crear Grupo de Amigos" as UC50
+  usecase "Unirse a Grupo" as UC51
+  usecase "Invitar Amigos al Grupo" as UC52
+  usecase "Gestionar Miembros del Grupo" as UC53
+  usecase "Crear Planificación Grupal" as UC54
+  usecase "Proponer Restaurantes" as UC55
+  usecase "Votar por Restaurantes" as UC56
+  usecase "Comentar Propuestas" as UC57
+  usecase "Confirmar Asistencia" as UC58
+  usecase "Ver Planificaciones Activas" as UC59
+  usecase "Realizar Reserva Grupal" as UC60
+}
+
+package "Sistema de Reviews" {
+  usecase "Escribir Review" as UC70
+  usecase "Calificar Establecimiento" as UC71
+  usecase "Subir Fotos de Experiencia" as UC72
+  usecase "Recomendar Platos" as UC73
+  usecase "Ver Reviews de Otros Usuarios" as UC74
+  usecase "Marcar Review como Útil" as UC75
+  usecase "Reportar Review Inapropiado" as UC76
+  usecase "Editar Mi Review" as UC77
+  usecase "Ver Historial de Reviews" as UC78
+}
+
+package "Gestión de Notificaciones" {
+  usecase "Ver Notificaciones" as UC80
+  usecase "Marcar como Leída" as UC81
+  usecase "Recibir Notificaciones de Reservas" as UC82
+  usecase "Recibir Invitaciones de Grupo" as UC83
+  usecase "Recibir Sugerencias Personalizadas" as UC84
+  usecase "Recibir Alertas de Promociones" as UC85
+}
+
+package "Funciones de Compartir" {
+  usecase "Compartir Establecimiento" as UC90
+  usecase "Compartir Experiencia" as UC91
+  usecase "Compartir por WhatsApp" as UC92
+  usecase "Compartir en Redes Sociales" as UC93
+  usecase "Enviar Invitación por Link" as UC94
+}
+
+' Conexiones principales del usuario
+User --> UC01
+User --> UC02
+User --> UC03
+User --> UC04
+User --> UC05
+User --> UC06
+User --> UC07
+User --> UC08
+
+User --> UC10
+User --> UC11
+User --> UC12
+User --> UC13
+User --> UC14
+User --> UC15
+User --> UC16
+User --> UC17
+User --> UC18
+User --> UC19
+User --> UC20
+
+User --> UC25
+User --> UC26
+User --> UC27
+User --> UC28
+
+User --> UC30
+User --> UC31
+User --> UC32
+User --> UC33
+User --> UC34
+User --> UC35
+User --> UC36
+
+User --> UC40
+User --> UC41
+User --> UC42
+User --> UC43
+User --> UC44
+User --> UC45
+User --> UC46
+User --> UC47
+User --> UC48
+
+User --> UC50
+User --> UC51
+User --> UC52
+User --> UC53
+User --> UC54
+User --> UC55
+User --> UC56
+User --> UC57
+User --> UC58
+User --> UC59
+User --> UC60
+
+User --> UC70
+User --> UC71
+User --> UC72
+User --> UC73
+User --> UC74
+User --> UC75
+User --> UC76
+User --> UC77
+User --> UC78
+
+User --> UC80
+User --> UC81
+User --> UC82
+User --> UC83
+User --> UC84
+User --> UC85
+
+User --> UC90
+User --> UC91
+User --> UC92
+User --> UC93
+User --> UC94
+
+UC10 ..> UC15 : <<include>>
+UC16 ..> UC17 : <<include>>
+UC16 ..> UC18 : <<include>>
+UC25 ..> UC05 : <<include>>
+UC40 ..> UC41 : <<include>>
+UC40 ..> UC42 : <<include>>
+UC44 ..> UC48 : <<include>>
+UC54 ..> UC55 : <<include>>
+UC60 ..> UC44 : <<include>>
+UC70 ..> UC71 : <<include>>
+UC91 ..> UC72 : <<include>>
+
+UC16 ..> UC30 : <<extend>>
+UC16 ..> UC33 : <<extend>>
+UC16 ..> UC90 : <<extend>>
+UC40 ..> UC43 : <<extend>>
+UC54 ..> UC56 : <<extend>>
+UC54 ..> UC57 : <<extend>>
+UC70 ..> UC72 : <<extend>>
+UC70 ..> UC73 : <<extend>>
+UC74 ..> UC75 : <<extend>>
+UC74 ..> UC76 : <<extend>>
+UC90 ..> UC92 : <<extend>>
+UC90 ..> UC93 : <<extend>>
+
+' Actor secundario para notificaciones automáticas
+actor "Sistema de\nNotificaciones" as NotifSystem
+NotifSystem --> UC82
+NotifSystem --> UC84
+NotifSystem --> UC85
+
+note right of UC25
+  Basado en:
+  - Historial de visitas
+  - Preferencias configuradas
+  - Calificaciones previas
+  - Actividad del círculo social
+end note
+
+note right of UC54
+  Incluye:
+  - Proponer fecha/hora
+  - Sugerir restaurantes
+  - Coordinar participantes
+  - Establecer deadline de votación
+end note
+
+note right of UC56
+  Tipos de voto:
+  - A favor
+  - En contra
+  - Neutral
+  - Con comentarios
+end note
+
+note right of UC71
+  Calificaciones por:
+  - Comida
+  - Servicio
+  - Ambiente
+  - Relación calidad-precio
+  - Calificación general
+end note
+
+note left of UC84
+  Notificaciones incluyen:
+  - Disponibilidad en favoritos
+  - Nuevas promociones
+  - Lugares cerca del usuario
+  - Actividad de amigos
+end note
+
+@enduml

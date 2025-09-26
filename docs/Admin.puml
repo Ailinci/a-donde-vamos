@@ -1,0 +1,248 @@
+@startuml Admin
+
+title Vista del Administrador\nGestión Integral del Establecimiento
+
+!define RECTANGLE class
+
+skinparam class {
+  BackgroundColor<<Admin>> #E8EAF6
+  BackgroundColor<<Content>> #E3F2FD
+  BackgroundColor<<Operations>> #E8F5E8
+  BackgroundColor<<Insights>> #FFF8E1
+  BackgroundColor<<Customer>> #FCE4EC
+  FontSize 17
+}
+
+' El administrador como actor central
+class IEstablishmentAdmin <<Admin>> {
+  +_id : MongoId
+  +establishmentId : MongoId
+  +email : string
+  +password : string
+  +profile : Object
+  +permissions : string[]
+  +status : EntityStatus
+  --
+  **Responsabilidades:**
+  • Gestión de contenido
+  • Control operacional  
+  • Análisis de performance
+  • Atención al cliente
+}
+
+' El establecimiento que administra
+class IEstablishment <<Content>> {
+  +_id : MongoId
+  +businessInfo : BusinessInfo
+  +contactInfo : ContactInfo
+  +location : Location
+  +categories : string[]
+  +cuisineType : CuisineType[]
+  +priceRange : PriceRange
+  +operatingHours : OperatingHours
+  +features : EstablishmentFeatures
+  +ratings : EstablishmentRatings
+  +status : EntityStatus
+}
+
+' CONTENIDO QUE GESTIONA DIRECTAMENTE
+class IMenu <<Content>> {
+  +_id : MongoId
+  +establishmentId : MongoId
+  +name : string
+  +description? : string
+  +categories : MenuCategory[]
+  +isActive : boolean
+  +validFrom? : Date
+  +validUntil? : Date
+  --
+  **Gestión Activa:**
+  • Crear/editar categorías
+  • Agregar/modificar items
+  • Configurar precios
+  • Activar/desactivar items
+  • Programar menús temporales
+}
+
+class IPromotion <<Content>> {
+  +_id : MongoId
+  +establishmentId : MongoId
+  +title : string
+  +description : string
+  +type : PromotionType
+  +discountPercentage? : number
+  +discountAmount? : number
+  +conditions : PromotionConditions
+  +validFrom : Date
+  +validUntil : Date
+  +isActive : boolean
+  +currentUses : number
+  --
+  **Control de Marketing:**
+  • Definir condiciones
+  • Programar períodos
+  • Monitorear uso
+  • Ajustar términos
+}
+
+class IMedia <<Content>> {
+  +_id : MongoId
+  +entityType : MediaEntityType
+  +entityId : MongoId
+  +imageUrl : string
+  +caption? : string
+  +uploadedBy : MongoId
+  +fileType : string
+  +uploadedAt : Date
+  +status : string
+  --
+  **Gestión Visual:**
+  • Galería principal
+  • Fotos de menú
+  • Imágenes promocionales
+  • Actualización regular
+}
+
+' OPERACIONES QUE PROCESA
+class IReservation <<Operations>> {
+  +_id : MongoId
+  +userId : MongoId
+  +establishmentId : MongoId
+  +groupPlanningId? : MongoId
+  +reservationDetails : ReservationDetails
+  +contact : ReservationContact
+  +status : ReservationStatus
+  +timeline : ReservationTimeline[]
+  +confirmationCode? : string
+  --
+  **Flujo Operacional:**
+  • Recibir solicitudes
+  • Confirmar disponibilidad
+  • Gestionar cambios
+  • Marcar no-shows
+  • Controlar capacidad
+}
+
+class IAvailabilitySlot <<Operations>> {
+  +_id : MongoId
+  +establishmentId : MongoId
+  +date : Date
+  +timeSlot : string
+  +maxCapacity : number
+  +currentReservations : number
+  +availableSpots : number
+  +isActive : boolean
+  --
+  **Control de Capacidad:**
+  • Definir horarios disponibles
+  • Configurar capacidad máxima
+  • Bloquear slots especiales
+  • Ajustar por temporada
+}
+
+' FEEDBACK DE CLIENTES QUE GESTIONA
+class IReview <<Customer>> {
+  +_id : MongoId
+  +userId : MongoId
+  +establishmentId : MongoId
+  +reservationId? : MongoId
+  +ratings : ReviewRatings
+  +content : ReviewContent
+  +visitInfo : VisitInfo
+  +isVerified : boolean
+  +status : ReviewStatus
+  +establishmentResponse? : Object
+  --
+  **Gestión de Reputación:**
+  • Monitorear calificaciones
+  • Responder reviews
+  • Identificar patrones
+  • Reportar contenido inapropiado
+}
+
+class INotification <<Customer>> {
+  +_id : MongoId
+  +recipientId : MongoId
+  +recipientType : RecipientType
+  +type : NotificationType
+  +content : NotificationContent
+  +isRead : boolean
+  +readAt? : Date
+  +sentAt : Date
+  --
+  **Comunicación:**
+  • Confirmaciones de reserva
+  • Recordatorios automáticos
+  • Alertas de cancelación
+  • Notificaciones de reviews
+}
+
+' INSIGHTS QUE CONSULTA
+class IEstablishmentAnalytics <<Insights>> {
+  +_id : MongoId
+  +establishmentId : MongoId
+  +date : Date
+  +metrics : EstablishmentMetrics
+  --
+  **Métricas Clave:**
+  • Reservas confirmadas/canceladas
+  • Promedio de calificaciones
+  • Visitas al perfil
+  • Revenue estimado
+  • Ocupación por horarios
+  • Conversión de visitas
+}
+
+class IUserInteraction <<Insights>> {
+  +_id : MongoId
+  +userId : MongoId
+  +establishmentId : MongoId
+  +interactionType : InteractionType
+  +metadata : InteractionMetadata
+  +timestamp : Date
+  +sessionId : string
+  --
+  **Comportamiento de Usuarios:**
+  • Clicks en menú
+  • Tiempo en perfil
+  • Búsquedas que llevaron al local
+  • Dispositivos utilizados
+  • Fuentes de tráfico
+}
+
+' RELACIONES DESDE LA PERSPECTIVA DEL ADMINISTRADOR
+
+' 1. Administración directa del establecimiento
+IEstablishmentAdmin ||--|| IEstablishment : "administra completamente\n1..*"
+
+' 2. Gestión de contenido (CRUD completo)
+IEstablishmentAdmin ||--o{ IMenu : "crea y mantiene\n1..*"
+IEstablishmentAdmin ||--o{ IPromotion : "diseña y controla\n0..*"
+IEstablishmentAdmin ||--o{ IMedia : "gestiona galería\n0..*"
+IEstablishmentAdmin ||--o{ IAvailabilitySlot : "configura disponibilidad\n1..*"
+
+' 3. Procesamiento de operaciones (gestión reactiva)
+IEstablishment ||--o{ IReservation : "recibe solicitudes\n0..*"
+IEstablishmentAdmin ||--o{ IReservation : "procesa y confirma\n0..*"
+
+' 4. Gestión de feedback de clientes
+IEstablishment ||--o{ IReview : "recibe calificaciones\n0..*"
+IEstablishmentAdmin ||--o{ IReview : "responde y gestiona\n0..*"
+
+' 5. Recepción de notificaciones
+IEstablishmentAdmin ||--o{ INotification : "recibe alertas\n0..*"
+
+' 6. Consulta de insights (solo lectura)
+IEstablishment ||--o{ IEstablishmentAnalytics : "genera métricas\n1..*"
+IEstablishment ||--o{ IUserInteraction : "atrae interacciones\n0..*"
+IEstablishmentAdmin ||--o{ IEstablishmentAnalytics : "consulta performance\n0..*"
+IEstablishmentAdmin ||--o{ IUserInteraction : "analiza comportamiento\n0..*"
+
+' Conexiones de contenido con el establecimiento
+IEstablishment ||--o{ IMenu : "presenta\n1..*"
+IEstablishment ||--o{ IPromotion : "ofrece\n0..*"
+IEstablishment ||--o{ IMedia : "exhibe\n0..*"
+IEstablishment ||--o{ IAvailabilitySlot : "tiene disponibilidad\n1..*"
+
+
+@enduml

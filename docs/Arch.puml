@@ -1,0 +1,220 @@
+@startuml Arch
+
+title Arquitectura de Interfaces
+
+!define RECTANGLE class
+
+' Definir colores para cada capa
+skinparam class {
+  BackgroundColor<<Core>> #E1F5FE
+  BackgroundColor<<Support>> #E8F5E8
+  BackgroundColor<<Social>> #FFF3E0
+  BackgroundColor<<Analytics>> #FFF8E1
+  BackgroundColor<<Polymorphic>> #F3E5F5
+  BackgroundColor<<Base>> #F5F5F5
+  FontSize 17
+}
+
+' CAPA BASE - ARRIBA (Foundation)
+package "🏗️ CAPA BASE" as BaseLayer {
+  class BaseEntityWithTimestamp <<Base>> {
+    +_id : MongoId
+    +createdAt : Date
+    +updatedAt? : Date
+  }
+}
+
+' FILA SUPERIOR - ACTORES PRINCIPALES
+package "👤 USUARIOS" as UserLayer {
+  class IUser <<Core>> {
+    +email : string
+    +password : string
+    +profile : UserProfile
+    +preferences : UserPreferences
+    +favoriteEstablishments : MongoId[]
+    +pendingVisits : MongoId[]
+    +status : UserStatus
+  }
+}
+
+package "🏪 ESTABLECIMIENTOS" as EstablishmentLayer {
+  class IEstablishment <<Core>> {
+    +businessInfo : BusinessInfo
+    +contactInfo : ContactInfo
+    +location : Location
+    +categories : string[]
+    +cuisineType : CuisineType[]
+    +priceRange : PriceRange
+    +operatingHours : OperatingHours
+    +features : EstablishmentFeatures
+    +ratings : EstablishmentRatings
+    +status : EntityStatus
+  }
+  
+  class IEstablishmentAdmin <<Core>> {
+    +establishmentId : MongoId
+    +email : string
+    +password : string
+    +profile : Object
+    +permissions : string[]
+    +status : EntityStatus
+  }
+}
+
+' FILA MEDIA IZQUIERDA - OPERACIONES
+package "🛠️ OPERACIONES" as OperationsLayer {
+  class IReservation <<Support>> {
+    +userId : MongoId
+    +establishmentId : MongoId
+    +groupPlanningId? : MongoId
+    +reservationDetails : ReservationDetails
+    +contact : ReservationContact
+    +status : ReservationStatus
+    +timeline : ReservationTimeline[]
+  }
+  
+  class IAvailabilitySlot <<Support>> {
+    +establishmentId : MongoId
+    +date : Date
+    +timeSlot : string
+    +maxCapacity : number
+    +currentReservations : number
+    +availableSpots : number
+  }
+  
+  class INotification <<Support>> {
+    +recipientId : MongoId
+    +recipientType : RecipientType
+    +type : NotificationType
+    +content : NotificationContent
+    +isRead : boolean
+    +sentAt : Date
+  }
+}
+
+' FILA MEDIA DERECHA - CONTENIDO
+package "📄 CONTENIDO" as ContentLayer {
+  class IMenu <<Support>> {
+    +establishmentId : MongoId
+    +name : string
+    +categories : MenuCategory[]
+    +isActive : boolean
+    +validFrom? : Date
+    +validUntil? : Date
+  }
+
+  class IPromotion <<Support>> {
+    +establishmentId : MongoId
+    +title : string
+    +type : PromotionType
+    +discountPercentage? : number
+    +conditions : PromotionConditions
+    +validFrom : Date
+    +validUntil : Date
+    +isActive : boolean
+  }
+  
+  class IReview <<Support>> {
+    +userId : MongoId
+    +establishmentId : MongoId
+    +reservationId? : MongoId
+    +ratings : ReviewRatings
+    +content : ReviewContent
+    +visitInfo : VisitInfo
+    +isVerified : boolean
+  }
+}
+
+' FILA INFERIOR IZQUIERDA - SOCIAL
+package "👥 SOCIAL" as SocialLayer {
+  class IGroup <<Social>> {
+    +name : string
+    +createdBy : MongoId
+    +members : GroupMember[]
+    +settings : GroupSettings
+    +status : GroupStatus
+  }
+
+  class IGroupPlanning <<Social>> {
+    +groupId : MongoId
+    +createdBy : MongoId
+    +title : string
+    +restaurantOptions : RestaurantOption[]
+    +selectedEstablishment? : MongoId
+    +participants : PlanningParticipant[]
+    +status : GroupPlanningStatus
+  }
+
+  class IGroupVote <<Social>> {
+    +groupPlanningId : MongoId
+    +userId : MongoId
+    +establishmentId : MongoId
+    +voteType : VoteType
+    +comment? : string
+    +votedAt : Date
+  }
+
+  class IUserConnection <<Social>> {
+    +userId : MongoId
+    +friendId : MongoId
+    +status : string
+    +requestedAt : Date
+    +acceptedAt? : Date
+    +requestedBy : MongoId
+  }
+}
+
+' FILA INFERIOR DERECHA - ANALYTICS
+package "📊 ANALYTICS" as AnalyticsLayer {
+  class IEstablishmentAnalytics <<Analytics>> {
+    +establishmentId : MongoId
+    +date : Date
+    +metrics : EstablishmentMetrics
+  }
+
+  class IUserInteraction <<Analytics>> {
+    +userId : MongoId
+    +establishmentId : MongoId
+    +interactionType : InteractionType
+    +metadata : InteractionMetadata
+    +timestamp : Date
+    +sessionId : string
+  }
+}
+
+' CENTRO-INFERIOR - POLIMÓRFICA
+package "🖼️ MEDIA" as MediaLayer {
+  class IMedia <<Polymorphic>> {
+    +entityType : MediaEntityType
+    +entityId : MongoId
+    +imageUrl : string
+    +uploadedBy : MongoId
+    +fileType : string
+    +uploadedAt : Date
+    +status : string
+  }
+}
+
+' HERENCIA DESDE LA BASE (solo las líneas principales para mantener claridad)
+BaseEntityWithTimestamp <|-- MediaLayer
+BaseEntityWithTimestamp <|-- UserLayer
+BaseEntityWithTimestamp <|-- EstablishmentLayer
+BaseEntityWithTimestamp <|-- OperationsLayer
+BaseEntityWithTimestamp <|-- ContentLayer
+BaseEntityWithTimestamp <|-- SocialLayer
+BaseEntityWithTimestamp <|-- AnalyticsLayer
+
+' POSICIONAMIENTO ESPACIAL EXPLÍCITO
+UserLayer -[hidden]right-> EstablishmentLayer
+OperationsLayer -[hidden]right-> ContentLayer
+SocialLayer -[hidden]right-> AnalyticsLayer
+
+UserLayer -[hidden]down-> OperationsLayer
+EstablishmentLayer -[hidden]down-> ContentLayer
+OperationsLayer -[hidden]down-> SocialLayer
+ContentLayer -[hidden]down-> AnalyticsLayer
+
+BaseLayer -[hidden]down-> UserLayer
+BaseLayer -[hidden]down-> EstablishmentLayer
+
+@enduml

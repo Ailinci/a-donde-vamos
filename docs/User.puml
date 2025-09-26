@@ -1,0 +1,91 @@
+@startuml User
+
+
+title Vista de usuario consumidor \nFuncionalidades principales
+
+!define RECTANGLE class
+
+skinparam class {
+  BackgroundColor<<Core>> #E1F5FE
+  BackgroundColor<<Key>> #E8F5E8
+  FontSize 17
+}
+
+class IUser <<Core>> {
+  +_id : MongoId
+  +email : string
+  +favoriteEstablishments : MongoId[]
+  +pendingVisits : MongoId[]
+}
+
+class IEstablishment <<Core>> {
+  +_id : MongoId
+  +businessInfo : BusinessInfo
+  +location : Location
+  +cuisineType : CuisineType[]
+  +ratings : EstablishmentRatings
+}
+
+class IEstablishmentAdmin <<Core>> {
+  +_id : MongoId
+  +establishmentId : MongoId
+  +email : string
+  +permissions : string[]
+}
+
+class IReservation <<Key>> {
+  +_id : MongoId
+  +userId : MongoId
+  +establishmentId : MongoId
+  +groupPlanningId? : MongoId
+  +status : ReservationStatus
+  +timeline : ReservationTimeline[]
+}
+
+class IReview <<Key>> {
+  +_id : MongoId
+  +userId : MongoId
+  +establishmentId : MongoId
+  +reservationId? : MongoId
+  +ratings : ReviewRatings
+  +isVerified : boolean
+}
+
+class IMenu <<Key>> {
+  +_id : MongoId
+  +establishmentId : MongoId
+  +name : string
+  +isActive : boolean
+}
+
+class IGroupPlanning <<Key>> {
+  +_id : MongoId
+  +groupId : MongoId
+  +createdBy : MongoId
+  +restaurantOptions : RestaurantOption[]
+  +selectedEstablishment? : MongoId
+}
+
+' Usuario como centro de la experiencia
+IUser ||--o{ IReservation : "hace\n1..*"
+IUser ||--o{ IReview : "escribe\n0..*"
+IUser ||--o{ IGroupPlanning : "crea\n0..*"
+
+' Establecimiento como proveedor de servicios
+IEstablishment ||--o{ IReservation : "recibe\n0..*"
+IEstablishment ||--o{ IReview : "recibe\n0..*"
+IEstablishment ||--o{ IMenu : "tiene\n1..*"
+
+' Administración del establecimiento
+IEstablishmentAdmin ||--|| IEstablishment : "administra\n1..*"
+
+' Conexión entre planificación grupal y reservas
+IGroupPlanning ||--o| IReservation : "resulta en\n0..1"
+
+' Conexión entre reserva y review (opcional)
+IReservation ||--o| IReview : "puede generar\n0..1"
+
+' Relación de planificación con establecimientos
+IGroupPlanning }o--|| IEstablishment : "considera\n1..*"
+
+@enduml
